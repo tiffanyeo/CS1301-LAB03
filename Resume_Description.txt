@@ -1,0 +1,13 @@
+
+Project Description - City Weather Desk
+CS 1301 Web Development Lab 3
+Tiffany Larsson, Filip Westbergen
+
+
+We built City Weather Desk, a small web app about how computing is used in weather work. The idea is that a forecaster, or a student planning time outside, should not have to read a raw data file. They should be able to type a city and see the pattern.
+
+The data page does not use an AI model. It calls two free Open-Meteo endpoints. The first turns a city name into latitude and longitude, because the same name can match more than one place. The user picks the right city from a select box. The second endpoint returns seven days of high temperature, low temperature, and total rain. A slider keeps only the first N days of those lists. One function walks the high temperatures and returns the average. Another function walks the rain list and returns the date with the largest amount. Streamlit then draws those lists as a line chart and a bar chart, so both visuals follow the city, the unit, and the day count.
+
+The chat page is separate on purpose. Sky is a Pydantic AI agent with written instructions and no tools, so it cannot see the API. It can talk about seasons and clothing, and it is told to admit when it does not have a live forecast. Each reply is stored in session state. The next question is sent with message_history, which is why the bot can remember a name or a favorite season. The call sits in try/except. If Gemini is "busy", the key is missing or the request fails, the page shows "Sorry, something went wrong" and stays open.
+
+What we practiced: calling a JSON API, reading nested dictionaries, writing small functions with loops, using lists and slices, connecting widgets to charts and keeping chat memory without letting an error take down the app.

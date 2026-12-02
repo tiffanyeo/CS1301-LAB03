@@ -20,7 +20,7 @@ import streamlit as st
 from pydantic_ai import Agent
 
 
-# PAGE SETUP
+# -- PAGE SETUP --
 
 st.title("Lab 4 Agent-Chat")
 st.title("Sky The Weathe Agent")
@@ -31,7 +31,8 @@ st.write(
 
 # -- END OF PAGE SETUP --
 
-# TOOLS
+
+# -- TOOLS --
 
 def get_json(url, params):
 
@@ -207,7 +208,7 @@ def best_outdoor_day(latitude: float, longitude: float) -> dict:
 # -- END OF TOOLS --
 
 
-# API
+# -- API --
 
 # API key is stored in .streamlit/secrets.toml
 api_key = ""
@@ -220,7 +221,7 @@ except Exception:
 # -- END OF API --
 
 
-# AGENT
+# -- AGENT --
 
 agent = None
 
@@ -257,7 +258,7 @@ else:
 # -- END OF AGENT --
 
 
-# AGENT MEMORY
+# -- AGENT MEMORY --
 
 # "messages" is what we draw on the page
 # "history" is what we send back to the model so it remembers the chat
@@ -296,7 +297,5 @@ if user_text:
         "text": reply
     })
     with st.chat_message("assistant"): st.write(reply)
+    
 # -- END OF AGENT MEMORY --
-
-
-

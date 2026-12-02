@@ -22,7 +22,6 @@ from pydantic_ai import Agent
 
 # PAGE SETUP
 
-
 st.title("Lab 4 Agent-Chat")
 st.title("Sky The Weathe Agent")
 st.write(
@@ -30,6 +29,7 @@ st.write(
     "----"
 )
 
+# -- END OF PAGE SETUP --
 
 # TOOLS
 
@@ -204,6 +204,8 @@ def best_outdoor_day(latitude: float, longitude: float) -> dict:
         "wind_mph": best["wind_mph"],
     }
 
+# -- END OF TOOLS --
+
 
 # API
 
@@ -214,6 +216,8 @@ try:
     
 except Exception:
     api_key = ""
+    
+# -- END OF API --
 
 
 # AGENT
@@ -249,6 +253,8 @@ else:
     except Exception:
         agent = None
         st.warning("The chatbot could not start. Check the Gemini key and try again.")
+        
+# -- END OF AGENT --
 
 
 # AGENT MEMORY
@@ -290,7 +296,7 @@ if user_text:
         "text": reply
     })
     with st.chat_message("assistant"): st.write(reply)
-
+# -- END OF AGENT MEMORY --
 
 
 

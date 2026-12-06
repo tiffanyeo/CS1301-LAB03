@@ -21,13 +21,23 @@ from pydantic_ai import Agent
 
 
 # -- PAGE SETUP --
+st.set_page_config(page_title="Sky the Weather Agent", layout="wide")
 
-st.title("Lab 4 Agent-Chat")
-st.title("Sky The Weathe Agent")
-st.write(
-    "Sky can help you decide ---- "
-    "----"
+st.title("Sky the Weather Agent")
+
+st.write("Ask me about the weather in your own words. I can:")
+
+st.markdown(
+    "- **Find a city**: *\Where is Savannah?\*\n"
+    "- **Show the week ahead**: *\What does the week look like in Atlanta?\*\n"
+    "- **Say if you should bike**: *\Should I bike to class tomorrow?\*\n"
+    "- **Pick the best day outside**: *\What is the best day for a hike in Denver?\*"
 )
+
+st.write("The **Steps** tab shows which tools I used to answer.")
+
+chat_column, results_column = st.columns(2)
+
 
 # -- END OF PAGE SETUP --
 
@@ -265,30 +275,59 @@ else:
 if "messages" not in st.session_state: st.session_state.messages = []
 if "history" not in st.session_state: st.session_state.history = []
 
-# Old messages
-for message in st.session_state.messages:
-    with st.chat_message(message["role"]): st.write(message["text"])
+# -- LEFT CARD: CHAT --
 
-# New message
-user_text = st.chat_input("Ask about how the weather feels like, what to do in that weather or what day has the most promising weather.")
+with chat_column:
+    chat_box = st.container(border=True)
+
+with chat_box:
+    st.subheader("Chat")
+
+    # A fixed height box so the card keeps its shape as the chat grows
+    message_area = st.container(height=520, border=False)
+
+    # Old messages
+    with message_area:
+        for message in st.session_state.messages:
+            with st.chat_message(message["role"]): st.write(message["text"])
+
+    # New message. The input sits at the bottom of the card
+    user_text = st.chat_input("Ask the agent...")
+
+# -- RIGHT CARD: RESULTS --
+
+with results_column:
+    results_box = st.container(border=True)
+
+with results_box:
+    st.subheader("Results")
+
+    results_area = st.container(height=520, border=False)
+
+    with results_area:
+        # TODO: draw the tool results here (tables, charts, images)
+        st.info("Ask a question on the left. Results appear here.")
+
+# -- HANDLE THE NEW MESSAGE --
 
 if user_text:
     st.session_state.messages.append({
         "role": "user",
         "text": user_text
     })
-    with st.chat_message("user"): st.write(user_text)
+    with message_area:
+        with st.chat_message("user"): st.write(user_text)
 
     try:
         if agent is None:
             reply = "Add your Gemini API key in .streamlit/secrets.toml, then restart the app."
-            
+
         else:
             result = agent.run_sync(user_text, message_history=st.session_state.history)
             reply = result.output
             # Save the full conversation for the next question
             st.session_state.history = result.all_messages()
-            
+
     except Exception:
         reply = "Sorry, something went wrong. Please try again."
 
@@ -296,6 +335,7 @@ if user_text:
         "role": "assistant",
         "text": reply
     })
-    with st.chat_message("assistant"): st.write(reply)
-    
+    with message_area:
+        with st.chat_message("assistant"): st.write(reply)
+
 # -- END OF AGENT MEMORY --

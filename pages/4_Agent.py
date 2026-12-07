@@ -287,7 +287,6 @@ with chat_column:
 with chat_box:
     st.subheader("Chat")
 
-    # A fixed height box so the card keeps its shape as the chat grows
     message_area = st.container(height=520, border=False)
 
     # Old messages
@@ -295,7 +294,6 @@ with chat_box:
         for message in st.session_state.messages:
             with st.chat_message(message["role"]): st.write(message["text"])
 
-    # New message. The input sits at the bottom of the card
     user_text = st.chat_input("Ask the agent...")
 
 # -- RIGHT CARD: RESULTS --
@@ -328,7 +326,6 @@ if user_text:
         else:
             result = agent.run_sync(user_text, message_history=st.session_state.history)
             reply = result.output
-            # Save the full conversation for the next question
             st.session_state.history = result.all_messages()
 
             for message in result.new_messages():
@@ -371,7 +368,6 @@ with results_area:
     else:
         result_tab, steps_tab = st.tabs(["Result", "Steps"])
 
-        # One branch per tool, the way "Make it your own" on Canvas shows it
         with result_tab:
             for item in st.session_state.tool_results:
 
@@ -400,7 +396,6 @@ with results_area:
                     st.write(item["result"]["reason"])
                     st.write("High", item["result"]["high_f"], "F. Rain", item["result"]["rain_mm"], "mm.")
 
-        # Every step the agent took, in order
         with steps_tab:
             for step in st.session_state.steps:
                 st.write(step["text"])

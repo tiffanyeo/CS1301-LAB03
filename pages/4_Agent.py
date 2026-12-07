@@ -308,10 +308,6 @@ with results_box:
 
     results_area = st.container(height=520, border=False)
 
-    with results_area:
-        # TODO: draw the tool results here (tables, charts, images)
-        st.info("Ask a question on the left. Results appear here.")
-
 # -- HANDLE THE NEW MESSAGE --
 
 if user_text:

@@ -28,10 +28,10 @@ st.title("Sky the Weather Agent")
 st.write("Ask me about the weather in your own words. I can:")
 
 st.markdown(
-    "- **Find a city**: *\Where is Savannah?\*\n"
-    "- **Show the week ahead**: *\What does the week look like in Atlanta?\*\n"
-    "- **Say if you should bike**: *\Should I bike to class tomorrow?\*\n"
-    "- **Pick the best day outside**: *\What is the best day for a hike in Denver?\*"
+    "- **Find a city**: *\"Where is Savannah?\"*\n"
+    "- **Show the week ahead**: *\"What does the week look like in Atlanta?\"*\n"
+    "- **Say if you should bike**: *\"Should I bike to class tomorrow?\"*\n"
+    "- **Pick the best day outside**: *\"What is the best day for a hike in Denver?\"*"
 )
 
 st.write("The **Steps** tab shows which tools I used to answer.")
@@ -272,8 +272,12 @@ else:
 
 # "messages" is what we draw on the page
 # "history" is what we send back to the model so it remembers the chat
+# "tool_results" is what each tool returned for the newest question
+# "steps" is the list of things the agent did to answer it
 if "messages" not in st.session_state: st.session_state.messages = []
 if "history" not in st.session_state: st.session_state.history = []
+if "tool_results" not in st.session_state: st.session_state.tool_results = []
+if "steps" not in st.session_state: st.session_state.steps = []
 
 # -- LEFT CARD: CHAT --
 
@@ -318,6 +322,9 @@ if user_text:
     with message_area:
         with st.chat_message("user"): st.write(user_text)
 
+    st.session_state.tool_results = []
+    st.session_state.steps = []
+
     try:
         if agent is None:
             reply = "Add your Gemini API key in .streamlit/secrets.toml, then restart the app."
@@ -327,6 +334,26 @@ if user_text:
             reply = result.output
             # Save the full conversation for the next question
             st.session_state.history = result.all_messages()
+
+            for message in result.new_messages():
+                for part in message.parts:
+
+                    if part.part_kind == "tool-call":
+                        st.session_state.steps.append({
+                            "text": "Called " + part.tool_name + " with",
+                            "data": part.args_as_dict(),
+                        })
+
+                    elif part.part_kind == "tool-return":
+                        st.session_state.steps.append({
+                            "text": part.tool_name + " returned",
+                            "data": part.content,
+                        })
+                        st.session_state.tool_results.append({
+                            "tool": part.tool_name,
+                            "result": part.content,
+                        })
+                
 
     except Exception:
         reply = "Sorry, something went wrong. Please try again."
@@ -339,3 +366,48 @@ if user_text:
         with st.chat_message("assistant"): st.write(reply)
 
 # -- END OF AGENT MEMORY --
+
+with results_area:
+
+    if len(st.session_state.tool_results) == 0:
+        st.info("Ask a question on the left. Results appear here.")
+
+    else:
+        result_tab, steps_tab = st.tabs(["Result", "Steps"])
+
+        # One branch per tool, the way "Make it your own" on Canvas shows it
+        with result_tab:
+            for item in st.session_state.tool_results:
+
+                if "error" in item["result"]:
+                    st.warning(item["result"]["error"])
+
+                elif item["tool"] == "find_cities":
+                    st.write("**Cities found**")
+                    st.dataframe(item["result"], hide_index=True)
+
+                elif item["tool"] == "get_week_forecast":
+                    st.write("**The week ahead**")
+                    st.line_chart(item["result"]["days"], x="date", y=["high_f", "low_f"])
+                    st.dataframe(item["result"]["days"], hide_index=True)
+
+                elif item["tool"] == "should_i_bike":
+                    if item["result"]["bike"] == "yes":
+                        st.success("Yes, bike tomorrow.")
+                    else:
+                        st.error("No, skip the bike tomorrow.")
+                    st.write(item["result"]["reason"])
+                    st.write("Rain", item["result"]["rain_mm"], "mm. Wind", item["result"]["wind_mph"], "mph.")
+
+                elif item["tool"] == "best_outdoor_day":
+                    st.success("Best day outside: " + item["result"]["date"])
+                    st.write(item["result"]["reason"])
+                    st.write("High", item["result"]["high_f"], "F. Rain", item["result"]["rain_mm"], "mm.")
+
+        # Every step the agent took, in order
+        with steps_tab:
+            for step in st.session_state.steps:
+                st.write(step["text"])
+                st.json(step["data"], expanded=False)
+
+# -- END OF RESULTS CARD --
